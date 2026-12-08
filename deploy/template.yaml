@@ -69,11 +69,6 @@ Conditions:
   IsNotDevelopment: !Not
     - !Equals [!Ref Environment, dev]
   IsProduction: !Equals [!Ref Environment, production]
-  IsDevBuildEnvironment: !Or
-    - !Equals [!Ref Environment, dev]
-    - !Equals [!Ref Environment, build]
-  IsNotDevBuildEnvironment: !Not
-    - !Condition IsDevBuildEnvironment
 
   UsePermissionsBoundary: !Not
     - !Equals [!Ref PermissionsBoundary, "none"]
@@ -401,14 +396,6 @@ Resources:
       LogGroupName: !Sub /aws/ecs/${AWS::StackName}-AddressFront-ECS
       RetentionInDays: 365
 
-  ECSAccessLogsGroupSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      DestinationArn: "arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython"
-      FilterPattern: ""
-      LogGroupName: !Ref ECSAccessLogsGroup
-
   ECSServiceTaskDefinition:
     Type: "AWS::ECS::TaskDefinition"
     Properties:
@@ -715,14 +702,6 @@ Resources:
     Properties:
       LogGroupName: !Sub /aws/apigateway/${AWS::StackName}-AddressFront-API-GW-AccessLogs
       RetentionInDays: 365
-
-  APIGWAccessLogsGroupSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      DestinationArn: "arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython"
-      FilterPattern: ""
-      LogGroupName: !Ref APIGWAccessLogsGroup
 
   AddressFE5XXErrorCriticalAlarm:
     Type: AWS::CloudWatch::Alarm
