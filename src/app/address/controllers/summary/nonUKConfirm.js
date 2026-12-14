@@ -1,11 +1,11 @@
 import FormWizard from "hmpo-form-wizard";
-import commonExpress from "@govuk-one-login/di-ipv-cri-common-express";
+import { getLogger } from "@govuk-one-login/di-ipv-cri-common-express/lib/logger.js";
 
 import { config } from "../../../../lib/config.js";
 import { generateHTMLofNonUKAddress } from "../../../../presenters/addressPresenter.js";
 import { saveAddresses } from "./utils/saveAddresses.js";
 
-const logger = commonExpress.bootstrap.logger.get(config.PACKAGE_NAME);
+const logger = getLogger(config.PACKAGE_NAME);
 
 const CHANGE_CURRENT_HREF = "/enter-non-UK-address?edit=true";
 
