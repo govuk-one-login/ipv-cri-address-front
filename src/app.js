@@ -7,7 +7,6 @@ import DynamoDBStoreFactory from "connect-dynamodb";
 import {
   frontendUiMiddlewareIdentityBypass,
   localsMiddleware as frontendUiLocalsMiddleware,
-  helmetConfig,
   getHelmetConfig,
   settings,
   locals,
@@ -37,6 +36,7 @@ import { redirectAsErrorToCallback } from "@govuk-one-login/di-ipv-cri-common-ex
 // accessible-autocomplete - iOS hidden screenreader span's inline style
 // https://govukverify.atlassian.net/browse/OJ-2985
 // https://github.com/alphagov/accessible-autocomplete/blob/fb3e243ac15a19f7dd2e7f2d924ca10c67d89aa1/src/autocomplete.js#L574
+const helmetConfig = getHelmetConfig();
 helmetConfig.contentSecurityPolicy.directives.styleSrc.push(
   "'unsafe-hashes'",
   "'sha256-s7B4Mv2I5ZJWv3wMt+YPqe3nsI+kQb7VMqSRNcvdVGg='"
@@ -63,7 +63,7 @@ const { app, router } = await appSetup({
   port: false, /// Disabling the bootstrap starting the server.
   session: sessionConfig,
   redis: config.SESSION_TABLE_NAME ? false : getRedisConfig(),
-  helmet: getHelmetConfig(),
+  helmet: helmetConfig,
   urls: {
     public: "/public",
   },
