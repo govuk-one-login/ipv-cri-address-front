@@ -37,7 +37,6 @@ Run `git config --unset-all core.hooksPath` to reset your git hook settings.
 - `GA4_CONTAINER_ID` - Container ID for GA4, required for analytics to work correctly. Default value is `GTM-KD86CMZ`
 - `FRONTEND_DOMAIN` - Cookie domain to persist values throughout the different sections of the OneLogin journey. Default value is `localhost`
 - `DEVICE_INTELLIGENCE_DOMAIN` - Domain to set the device intelligence cookie, defaults to `account.gov.uk`
-- `MAY_2025_REBRAND_ENABLED` - Feature flag to enable the May 2025 GOV.UK branding change, defaults to `true`
 
 # Testing
 

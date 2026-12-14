@@ -427,8 +427,6 @@ Resources:
                   "account.gov.uk",
                   !Sub "${Environment}.account.gov.uk",
                 ]
-            - Name: MAY_2025_REBRAND_ENABLED
-              Value: true
             - Name: NODE_ENV
               Value: "production"
             - Name: LOG_LEVEL
@@ -438,8 +436,6 @@ Resources:
                   !Ref Environment,
                   logLevel,
                 ]
-            - Name: USE_PINO_LOGGER
-              Value: true
           Secrets:
             - Name: DT_TENANT
               ValueFrom: !Join
