@@ -42,7 +42,7 @@ npm run test:browser:ci
 ```bash
 # Start services
 cd test/docker
-docker-compose up -d web mocks redis
+docker-compose up -d redis imposter frontend
 
 # Run tests from browser directory
 cd ../browser

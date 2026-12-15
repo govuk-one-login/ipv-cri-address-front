@@ -1,6 +1,6 @@
 import { config } from "../lib/config.js";
-import commonExpress from "@govuk-one-login/di-ipv-cri-common-express";
-const logger = commonExpress.bootstrap.logger.get(config.PACKAGE_NAME);
+import { getLogger } from "@govuk-one-login/di-ipv-cri-common-express/lib/logger.js";
+const logger = getLogger(config.PACKAGE_NAME);
 
 export function missingRedirectErrorHandler(err, req, res, next) {
   if (err.message === "Missing redirect_uri") {

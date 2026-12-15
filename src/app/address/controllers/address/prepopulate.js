@@ -1,9 +1,9 @@
 import FormWizard from "hmpo-form-wizard";
-import commonExpress from "@govuk-one-login/di-ipv-cri-common-express";
+import { getLogger } from "@govuk-one-login/di-ipv-cri-common-express/lib/logger.js";
 
 import { config } from "../../../../lib/config.js";
 
-const logger = commonExpress.bootstrap.logger.get(config.PACKAGE_NAME);
+const logger = getLogger(config.PACKAGE_NAME);
 
 const getAddressesPath = config.API.PATHS.GET_ADDRESSES;
 

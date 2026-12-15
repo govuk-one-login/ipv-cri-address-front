@@ -1,5 +1,5 @@
 import FormWizard from "hmpo-form-wizard";
-import commonExpress from "@govuk-one-login/di-ipv-cri-common-express";
+import { getLogger } from "@govuk-one-login/di-ipv-cri-common-express/lib/logger.js";
 
 import { config } from "../../../../lib/config.js";
 import { addressSelectorValidator } from "../../validators/addressSelectorValidation.js";
@@ -9,7 +9,7 @@ import {
   addressPresenter,
 } from "../../../../presenters/index.js";
 
-const logger = commonExpress.bootstrap.logger.get(config.PACKAGE_NAME);
+const logger = getLogger(config.PACKAGE_NAME);
 
 export class AddressResultsController extends FormWizard.Controller {
   locals(req, res, callback) {

@@ -7,10 +7,11 @@ import DynamoDBStoreFactory from "connect-dynamodb";
 import {
   frontendUiMiddlewareIdentityBypass,
   localsMiddleware as frontendUiLocalsMiddleware,
+  getHelmetConfig,
+  settings,
+  locals,
 } from "@govuk-one-login/frontend-ui";
 import { frontendVitalSignsInitFromApp } from "@govuk-one-login/frontend-vital-signs";
-
-import commonExpress from "@govuk-one-login/di-ipv-cri-common-express";
 
 import { previousRouter } from "./app/address/routes/previous/index.js";
 import { addressRouter } from "./app/address/routes/address/index.js";
@@ -23,33 +24,23 @@ import { config } from "./lib/config.js";
 
 const DynamoDBStore = DynamoDBStoreFactory(session);
 
-const { setup } = commonExpress.bootstrap;
-const setHeaders = commonExpress.lib.headers;
-const setScenarioHeaders = commonExpress.lib.scenarioHeaders;
-const { customFetchMiddleware } = commonExpress.lib.customFetch;
-const { setGTM, setLanguageToggle, setDeviceIntelligence } =
-  commonExpress.lib.settings;
-const { getGTM, getLanguageToggle, getDeviceIntelligence } =
-  commonExpress.lib.locals;
-const { setI18n } = commonExpress.lib.i18n;
-
-const helmetConfig = commonExpress.lib.helmet;
+import { appSetup } from "@govuk-one-login/di-ipv-cri-common-express/bootstrap/index.js";
+import { setProtocolHeader } from "@govuk-one-login/di-ipv-cri-common-express/lib/headers.js";
+import { setScenarioHeader } from "@govuk-one-login/di-ipv-cri-common-express/lib/scenario-headers.js";
+import { customFetchMiddleware } from "@govuk-one-login/di-ipv-cri-common-express/lib/custom-fetch.js";
+import { setI18n } from "@govuk-one-login/di-ipv-cri-common-express/lib/i18next/index.js";
+import { getRedisConfig } from "@govuk-one-login/di-ipv-cri-common-express/lib/redis.js";
+import { oauth2Router } from "@govuk-one-login/di-ipv-cri-common-express/routes/oauth2/index.js";
+import { redirectAsErrorToCallback } from "@govuk-one-login/di-ipv-cri-common-express/lib/error-handling.js";
 
 // accessible-autocomplete - iOS hidden screenreader span's inline style
 // https://govukverify.atlassian.net/browse/OJ-2985
 // https://github.com/alphagov/accessible-autocomplete/blob/fb3e243ac15a19f7dd2e7f2d924ca10c67d89aa1/src/autocomplete.js#L574
+const helmetConfig = getHelmetConfig();
 helmetConfig.contentSecurityPolicy.directives.styleSrc.push(
   "'unsafe-hashes'",
   "'sha256-s7B4Mv2I5ZJWv3wMt+YPqe3nsI+kQb7VMqSRNcvdVGg='"
 );
-
-const loggerConfig = {
-  console: true,
-  consoleJSON: true,
-  consoleLevel: config.LOG_LEVEL,
-  appLevel: config.LOG_LEVEL,
-  app: false,
-};
 
 const dynamodb = new DynamoDB({
   region: "eu-west-2",
@@ -67,12 +58,11 @@ const sessionConfig = {
   ...(config.SESSION_TABLE_NAME && { sessionStore: dynamoDBSessionStore }),
 };
 
-const { app, router } = setup({
+const { app, router } = await appSetup({
   config: { APP_ROOT: import.meta.dirname },
   port: false, /// Disabling the bootstrap starting the server.
-  logs: loggerConfig,
   session: sessionConfig,
-  redis: config.SESSION_TABLE_NAME ? false : commonExpress.lib.redis(),
+  redis: config.SESSION_TABLE_NAME ? false : getRedisConfig(),
   helmet: helmetConfig,
   urls: {
     public: "/public",
@@ -83,13 +73,9 @@ const { app, router } = setup({
     fallbackLang: ["en"],
   },
   views: [
-    path.resolve(
-      path.dirname(
-        fileURLToPath(
-          import.meta.resolve("@govuk-one-login/di-ipv-cri-common-express")
-        )
-      ),
-      "components"
+    fileURLToPath(
+      import.meta
+        .resolve("@govuk-one-login/di-ipv-cri-common-express/components")
     ),
     path.resolve("node_modules/@govuk-one-login/"),
     "views",
@@ -114,7 +100,7 @@ const { app, router } = setup({
         "/stylesheets",
       ],
     });
-    app.use(setHeaders);
+    app.use(setProtocolHeader);
     // hmpo-components previously installed the `ctx` nunjucks render-context
     // accessor and the recursiveRender translate wrapper on res.locals via its
     // locals middleware. With hmpo-components removed, frontend-ui provides a
@@ -140,12 +126,11 @@ setI18n({
   },
 });
 
-// Common express relies on 0/1 strings
-setLanguageToggle({ app, showLanguageToggle: "1" });
+settings.setLanguageToggle({ app, showLanguageToggle: true });
 
-setDeviceIntelligence({
+settings.setDeviceIntelligence({
   app,
-  deviceIntelligenceEnabled: "true",
+  deviceIntelligenceEnabled: true,
   deviceIntelligenceDomain: config.APP.DEVICE_INTELLIGENCE_DOMAIN,
 });
 
@@ -158,11 +143,9 @@ setAPIConfig({
 
 setOAuthPaths({ app, entryPointPath: config.APP.PATHS.ADDRESS });
 
-setGTM({
+settings.setGTM({
   app,
   analyticsCookieDomain: config.APP.FRONTEND_DOMAIN,
-  uaEnabled: false,
-  uaContainerId: "",
   ga4Enabled: true,
   ga4ContainerId: config.APP.GTM.GA4_CONTAINER_ID,
   analyticsDataSensitive: false,
@@ -174,15 +157,15 @@ setGTM({
   ga4SelectContentEnabled: true,
 });
 
-router.use(getGTM);
-router.use(getLanguageToggle);
+router.use(locals.getGTM);
+router.use(locals.getLanguageToggle);
 router.use(frontendUiMiddlewareIdentityBypass);
-router.use(getDeviceIntelligence);
+router.use(locals.getDeviceIntelligence);
 
-router.use(setScenarioHeaders);
+router.use(setScenarioHeader);
 router.use(customFetchMiddleware);
 
-router.use("/oauth2", commonExpress.routes.oauth2);
+router.use("/oauth2", oauth2Router);
 
 router.use("/previous", previousRouter);
 router.use("/", addressRouter);
@@ -192,7 +175,7 @@ router.use("^/$", (req, res) => {
   res.render("index");
 });
 
-router.use(commonExpress.lib.errorHandling.redirectAsErrorToCallback);
+router.use(redirectAsErrorToCallback);
 router.use(missingRedirectErrorHandler);
 
 /* Server configuration */

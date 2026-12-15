@@ -14,14 +14,8 @@ const { mockLogger } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@govuk-one-login/di-ipv-cri-common-express", () => ({
-  default: {
-    bootstrap: {
-      logger: {
-        get: vi.fn(() => mockLogger),
-      },
-    },
-  },
+vi.mock("@govuk-one-login/di-ipv-cri-common-express/lib/logger.js", () => ({
+  getLogger: vi.fn(() => mockLogger),
 }));
 describe("address controller", () => {
   const address = new AddressController({ route: "/test" });
