@@ -68,10 +68,6 @@ const { app, router } = await appSetup({
     public: "/public",
   },
   publicDirs: ["../dist/public"],
-  translation: {
-    allowedLangs: ["en", "cy"],
-    fallbackLang: ["en"],
-  },
   views: [
     fileURLToPath(
       import.meta
